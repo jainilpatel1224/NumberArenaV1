@@ -8,139 +8,136 @@ using namespace std;
 
 // For rand() stuff here: rand() % range + minimum where --> range = maximum - minimum + 1
 
-void intro();
-void greetPlayer(string name);
-int generateNumber(int max);
-void showStats(int round,int lives,int score);
-int processGuess(int currentMax);
-void processRound(int secretNumber, int guess, int round, int &score, int &lives);
-void handleBonusLife(int round, int &lives);
-void gameOver(int score);
+
+class Player
+{
+    public:
+    string name;
+    int lives;
+    int score;
+
+    void takeDamage(int amount);
+    void addScore(int amount);
+    void addLife(int amount);
+}; 
+
+class Game
+{
+    public:
+    string lore;
+    string choice;
+    int baseMax;
+    int currentMax;
+    int round;
+    int secretNumber;
+
+    void intro();
+    void greetPlayer(Player &player);
+    int generateNumber(int max);
+    void run(Player &player);
+    void processRound(Player &player, int guess);
+    int processGuess(int currentMax);
+    void showStats(Player &player);
+    void handleBonusLife(Player &player);
+    void gameOver(Player &player);
+};
 
 int main()
 {
     srand(time(0));
 
-    intro(); // The Opening Screen
+    Player player;
+    Game game;
 
-    string name;
-    cout << "\nEnter thee Warrior name: " << endl;  // Username input
-    cin >> name;
+    player.lives = 3;
+    player.score = 0;
 
-    greetPlayer(name); // Greeting the Player
-
-    // Ask if the user wishes to play
-    string choice;
-    cout << "\nAre you ready to battle?\n";
-    cout << "Type yes to enter the arena\n";
-    cout << "Type No to leave\n";
-    cin >> choice;
-
-    if (choice == "Yes" || choice == "yes" || choice == "Y" || choice == "y")
-    {
-        cout << "\nYou have entered the Arena\n";
-    }
-    else
-    {
-        cout << "\nArrigatto! Sure to check out next time.\n";
-        return 0;
-    }
-
-    int baseMax;
-    int currentMax;
-
-    cout << "\nChoose Difficulty\n";
-    cout << "1. Easy (1-5)\n";
-    cout << "2. Normal (1-10)\n";
-    cout << "3. Hard (1-15)\n";
-
-    int difficulty;
-    cin >> difficulty;
-
-    // For Non-boss rounds
-    if (difficulty == 1)
-    {
-        baseMax = 5;
-    }
-    else if (difficulty == 2)
-    {
-        baseMax = 10;
-    }
-    else
-    {
-        baseMax = 15;
-    }
-
-    int secretNumber;
-    int lives = 3;
-    int score = 0;
-    int round = 1;
-    while (lives > 0)
-    {
-        showStats(round, lives, score);
-
-        if (round % 6 == 0)
-        {
-            currentMax = 20;
-        }
-        else
-        {
-            currentMax = baseMax;
-        }
-        secretNumber = generateNumber(currentMax);
-        int guess = processGuess(currentMax);
-
-        processRound(secretNumber, guess, round, score, lives);
-        
-        handleBonusLife(round, lives);
-        round++;
-    }
-
-    gameOver(score);
+    game.run(player);
 
     cout << "\n*OM*\n";
     return 0;
 }
 
 // The intro Function 
-void intro()
+void Game::intro()
 {
     cout << "========================\n";
     cout << "      NUMBER ARENA\n";
     cout << "========================\n";
 }
 
-// The Greet Function
-void greetPlayer(string name)
+// Greeting the Player
+void Game::greetPlayer(Player &player)
 {
+    cout << "Enter thy name, warrior: ";
+    cin >> player.name;
+    cout << "Welcome to the Number Arena, " << player.name << "!\n";
+    cout << "Do you wish to hear the lore of the Number Arena? (Yes/No): ";
+    cin >> lore;
+    if (lore == "Yes" || lore == "yes" || lore == "Y" || lore == "y")
+    {
+        // I'll decide the lore later, but for now, just leaving this here.
+        cout << "Lore will be added soon! Stay tuned for the legendary tales of the Number Arena!\n";
+    }
+    else
+    {
+        cout << "Thy quest is to guess the secret number chosen by the arena.\n";
+        cout << "Survive as long as much as you can and achieve the highest score brave warrior!\n";
+    }
+    cout << "Are you ready to enter the arena warrior? (Yes/No): ";
+    cin >> choice;
+    if (choice == "Yes" || choice == "yes" || choice == "Y" || choice == "y")
+    {
+        cout << "Let the game begin!\n"; //Shankh naad...
+    }
+    else
+    {
+        cout << "Arigattoo! sure to check out next time!\n";
+        exit(0);
+    }
+}
 
-    // Welcome the user
-    cout << "\nWelcome to the arena, " << name << "!\n";
+// Damage, Score, and Lives functions
+void Player::takeDamage(int amount)
+{
+    lives -= amount;
+}
+
+void Player::addScore(int amount)
+{
+    score += amount;
+}
+
+void Player::addLife(int amount)
+{
+    lives += amount;
 }
 
 // Number Generator
-int generateNumber(int max)
+int Game::generateNumber(int max)
 {
     return rand() % max + 1;
 }
 // Stats
-void showStats(int round, int lives, int score)
+void Game::showStats(Player &player)
 {
     if (round % 6 == 0)
     {
-        cout << "\n===== BOSS ROUND =====\n";
-        cout << "The arena trembles by an immense presence...\n ";
+        cout << "\n+~~~~~~~~~~~~~~~~~~~~~~~~+\n";
+        cout << "\n|====== BOSS ROUND ======|\n";
+        cout << "\n+~~~~~~~~~~~~~~~~~~~~~~~~+\n";
+        cout << "The arena trembles by an immense presence...Zehahahahaha\n ";
     }
     else
     {
         cout << "\n========== ROUND " << round << " ==========\n";
     }
-    cout << "\nLives: " << lives;
-    cout << "\nScore: " << score << endl;
+    cout << "\nLives: " << player.lives;
+    cout << "\nScore: " << player.score << endl;
 }
 
 // Guessing
-int processGuess(int currentMax)
+int Game::processGuess(int currentMax)
 {
     int guess;
 
@@ -168,59 +165,102 @@ int processGuess(int currentMax)
 }
 
 // Procssing Round
-void processRound(int secretNumber, int guess, int round, int &score, int &lives)
+void Game::processRound(Player &player, int guess)
 {
     if (secretNumber == guess)
     {
         if (round % 6 == 0)
         {
-            cout << "Victory! The boss has fallen.\n";
-            score += 5;
-            lives += 3;
+            cout << "The boss has fallen! Victory!\n";
+            cout << "Arena rewards you for your triumph!\n";
+            player.addScore(5);
+            player.addLife(3);
         }
         else
         {
-            cout << "Victory! You have guessed the number correct.\n";
-            score++;
+            cout << "Correct guess warrior!\n";
+            player.addScore(1);
         }
     }
+    else
+    {
+        if (round % 6 == 0)
+        {
+            cout << "The boss strikes you with a powerful blow!\n";
+            player.takeDamage(2);
+        }
         else
         {
-            if (round % 6 == 0)
+            if (guess < secretNumber)
             {
-                cout << "Wrong guess, You lost two lives\n";
-                lives -= 2;
+                cout << "Too low! The arena laughs on your naive attempt.\n";
+                player.takeDamage(1);
             }
-            else 
+            else
             {
-                if (secretNumber < guess)
-                {
-                    cout << "Too High!\n";
-                    lives--;
-                }
-                else
-                {
-                    cout << "Too Low!\n";
-                    lives--;
-                }
-                cout << "Wrong guess, You lost a live\n";
+                cout << "Too high! The arena scoffs at your overconfidence.\n";
+                player.takeDamage(1);
             }
         }
+    }
 }
 
 // Bonus Lives after 5 rounds
-void handleBonusLife(int round, int &lives)
+void Game::handleBonusLife(Player &player)
 {
     if (round % 5 == 0 && round % 6 != 0)
         {
-            lives++;
-            cout << "The Arena grants you a bonus life!\n";
+            player.addLife(1);
+            cout << "\nThe arena grants you a bonus life for your perseverance!\n";
         }
 }
 
 // Game Over
-void gameOver(int score)
+void Game::gameOver(Player &player)
 {
     cout << "\n===== GAME OVER =====\n";
-    cout << "Final Score: " << score << endl;
+    cout << "Fare thee well, brave warrior. Until we meet again in the arena...\n";
+    cout << "Final Score: " << player.score << endl;
+}
+
+//The Game
+void Game::run(Player &player)
+{
+    round = 1;
+
+    intro();
+    greetPlayer(player);
+    cout << "\nChoose Difficulty\n";
+    cout << "1. Easy (1-5)\n";
+    cout << "2. Normal (1-10)\n";
+    cout << "3. Hard (1-15)\n";
+
+    int difficulty;
+    cin >> difficulty;
+
+    if (difficulty == 1) baseMax = 5;
+    else if (difficulty == 2) baseMax = 10;
+    else baseMax = 15;
+
+    while (player.lives > 0)
+    {
+        showStats(player);
+
+        if (round % 6 == 0)
+            currentMax = 20;
+        else
+            currentMax = baseMax;
+
+        secretNumber = generateNumber(currentMax);
+
+        int guess = processGuess(currentMax);
+
+        processRound(player, guess);
+
+        handleBonusLife(player);
+
+        round++;
+    }
+
+    gameOver(player);
 }
